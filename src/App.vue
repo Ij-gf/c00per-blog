@@ -50,8 +50,10 @@ const year = new Date().getFullYear()
 const menuOpen = ref(false)
 const route = useRoute()
 
-// 控制台页面：隐藏侧边栏、让内容占满更宽
-const isConsole = computed(() => route.path === '/cooper')
+// 控制台页面：隐藏侧边栏、让内容占满更宽。
+// 后台路径由环境变量 VITE_ADMIN_PATH 控制（与 router 中注册的一致），不硬编码。
+const adminPath = (import.meta.env.VITE_ADMIN_PATH || '').trim()
+const isConsole = computed(() => !!adminPath && route.path === (adminPath.startsWith('/') ? adminPath : `/${adminPath}`))
 
 // 路由变化（侧边栏导航点击）后自动关闭移动端抽屉
 watch(() => route.fullPath, () => {

@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /cooper
-
+# 管理后台路径不固定，由环境变量 VITE_ADMIN_PATH 决定；其页面自带 noindex 元标签，无需在此枚举。
 Sitemap: https://c00per.icu/sitemap.xml

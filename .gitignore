@@ -1,5 +1,15 @@
 node_modules
 dist
-.env
 .DS_Store
 *.local
+
+# 环境变量一律不提交；.env.example 作为模板保留
+.env
+.env.*
+!.env.example
+
+# 本地 / 构建 / 工具
+.vscode
+.idea
+*.log
+npm-debug.log*
