@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cooper
+
+Sitemap: https://c00per.icu/sitemap.xml

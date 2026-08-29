@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <!-- 预连接：提前握手指向数据后端，减少首屏接口往返耗时 -->
+  <link rel="preconnect" href="https://smhxfamoyivjosdfuisc.supabase.co" crossorigin />
+  <link rel="dns-prefetch" href="https://smhxfamoyivjosdfuisc.supabase.co" />
+
+  <title>c00per的博客 · 一些散落的字句与图像</title>
+  <meta name="description" content="c00per的博客：一个安静的小站，收集散落的字句与图像。没有喧嚣，只有一条条朴素的内容。" />
+  <meta name="keywords" content="c00per, c00per的博客, 文字, 字句, 图像, 博客, 存档, 摘录" />
+  <meta name="author" content="c00per" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#faf9f6" />
+  <link rel="canonical" href="https://c00per.icu/" />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="c00per" />
+  <meta property="og:title" content="c00per的博客 · 一些散落的字句与图像" />
+  <meta property="og:description" content="c00per的博客：一个安静的小站，收集散落的字句与图像。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://c00per.icu/" />
+  <meta property="og:image" content="https://c00per.icu/logo.svg" />
+  <meta property="og:locale" content="zh_CN" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="c00per的博客 · 一些散落的字句与图像" />
+  <meta name="twitter:description" content="c00per的博客：一个安静的小站，收集散落的字句与图像。" />
+  <meta name="twitter:image" content="https://c00per.icu/logo.svg" />
+
+  <!-- 站点图标：极简优雅的 Logo -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23211f1c'/%3E%3Cpath d='M9 23 Q 15 9 23 7' stroke='%23f5f1ea' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='6.5' r='1.9' fill='%23b06f3f'/%3E%3C/svg%3E" />
+
+  <!-- RSS + Sitemap -->
+  <link rel="alternate" type="application/rss+xml" title="c00per 的博客 RSS" href="/rss.xml" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+
+  <!-- 结构化数据：站点 / 组织 / 首页（SPA 各页面运行时还会注入独立的 BlogPosting / WebPage） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://c00per.icu/#website",
+        "url": "https://c00per.icu/",
+        "name": "c00per的博客",
+        "description": "c00per的博客：一个安静的小站，收集散落的字句与图像。",
+        "inLanguage": "zh-CN",
+        "publisher": { "@id": "https://c00per.icu/#org" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://c00per.icu/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://c00per.icu/#org",
+        "name": "c00per",
+        "url": "https://c00per.icu/",
+        "logo": "https://c00per.icu/logo.svg",
+        "description": "c00per的博客：一个安静的小站，收集散落的字句与图像。",
+        "sameAs": [ "mailto:3794825725@qq.com" ]
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://c00per.icu/#webpage",
+        "url": "https://c00per.icu/",
+        "name": "c00per的博客 · 一些散落的字句与图像",
+        "description": "c00per的博客：一个安静的小站，收集散落的字句与图像。没有喧嚣，只有一条条朴素的内容。",
+        "inLanguage": "zh-CN",
+        "isPartOf": { "@id": "https://c00per.icu/#website" }
+      }
+    ]
+  }
+  </script>
+
+  <!-- 防查看源代码 / 防检查：屏蔽右键、DevTools 快捷键与复制。全站所有页面统一生效 -->
+  <script>
+    (function () {
+      // 屏蔽右键菜单（阻止“检查 / 查看源代码”入口）
+      document.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        return false;
+      });
+
+      // 屏蔽开发者工具与查看源代码快捷键
+      document.addEventListener('keydown', function (e) {
+        var k = e.keyCode || e.which;
+        var ctrl = e.ctrlKey || e.metaKey;
+        var shift = e.shiftKey;
+        // F12=123，Ctrl+U=85(源代码)，Ctrl+S=83(另存/源码)，DevTools 的 I/J/C=73/74/67。
+        // 注意：不拦截 Ctrl+F/C/V，保证浏览器内置搜索与复制正常。
+        if (k === 123 ||
+            (ctrl && shift && (k === 73 || k === 74 || k === 67 || k === 69)) ||
+            (ctrl && (k === 85 || k === 83))) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      });
+
+      // 反复检测 DevTools 是否打开，尽量打断调试过程
+      var devtools = /./;
+      var opened = false;
+      var check = function () {
+        try { if (devtools.toString() === '[object Object]') { devtools = /devtools testing/; } } catch (e) {}
+        var w = window.outerWidth - window.innerWidth > 160;
+        var h = window.outerHeight - window.innerHeight > 160;
+        if (w) { console.clear(); }
+        if (w && window.outerWidth - window.innerWidth > 200) {
+          if (!opened) { opened = true; alert('为了维护站点安全，已暂时禁用开发者工具，请勿尝试！'); }
+        }
+      };
+      setInterval(check, 1500);
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

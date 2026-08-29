@@ -1,0 +1,44 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+# 构建产物里的静态资源（含哈希指纹）可强缓存一年
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+  Cache-Control = "public, max-age=31536000, immutable"
+
+# RSS 源短缓存，保证更新尽快可见
+[[headers]]
+  for = "/rss.xml"
+  [headers.values]
+  Cache-Control = "no-cache, max-age=600"
+
+# 其它静态资源：浏览器本地缓存 + 协商
+[[headers]]
+  for = "/*"
+  [headers.values]
+  Cache-Control = "public, max-age=3600"
+  X-Content-Type-Options = "nosniff"
+  X-Frame-Options = "SAMEORIGIN"
+  Referrer-Policy = "strict-origin-when-cross-origin"
+  Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+  Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+
+[[redirects]]
+  from = "/rss.xml"
+  to = "/.netlify/functions/rss"
+  status = 200
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "/.netlify/functions/sitemap"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
