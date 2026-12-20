@@ -9,6 +9,7 @@ const Archive = () => import('../views/Archive.vue')
 const Friends = () => import('../views/Friends.vue')
 const RssGuide = () => import('../views/RssGuide.vue')
 const About = () => import('../views/About.vue')
+const Gaojiang = () => import('../views/Gaojiang.vue')
 const Admin = () => import('../views/Admin.vue')
 const NotFound = () => import('../views/NotFound.vue')
 
@@ -23,7 +24,30 @@ const routes = [
   { path: '/archive', name: 'Archive', component: Archive, meta: { title: '归档', description: '按时间排列的全部内容，浏览每一篇字句与图像。' } },
   { path: '/friends', name: 'Friends', component: Friends, meta: { title: '友链', description: '一些有趣的人和他们的网站角落。' } },
   { path: '/rss', name: 'RssGuide', component: RssGuide, meta: { title: '订阅', description: '通过 RSS 订阅本站，不必再错过每一句话。' } },
-  { path: '/about', name: 'About', component: About, meta: { title: '关于', description: '关于这个站，以及我擅长和热爱的事。' } }
+  { path: '/about', name: 'About', component: About, meta: { title: '关于', description: '关于这个站，以及我擅长和热爱的事。' } },
+  // 产品落地页：稿匠 · AI 小说创作工作台（本地授权版）
+  {
+    path: '/gaojiang',
+    name: 'Gaojiang',
+    component: Gaojiang,
+    meta: {
+      title: '稿匠 · AI 小说创作工作台',
+      description: '稿匠是面向网文作者的本地 AI 小说创作工作台：设定圣经、章节审查、单章改写、断点续跑与合规 AI 标识导出。¥149 买断，首发 7 天 ¥99 限 50 份，自带 DeepSeek Key。',
+      ogType: 'product',
+      ldType: 'Product',
+      ld: {
+        name: '稿匠 · AI 小说创作工作台',
+        brand: { '@type': 'Brand', name: '稿匠' },
+        category: '写作软件',
+        // 购买与下载通道尚未开放，先按预售状态标注，避免给出失效链接
+        offers: [
+          { '@type': 'Offer', name: '首发特惠（7 天 · 限 50 份）', price: '99', priceCurrency: 'CNY', availability: 'https://schema.org/PreOrder' },
+          { '@type': 'Offer', name: '个人买断', price: '149', priceCurrency: 'CNY', availability: 'https://schema.org/PreOrder' },
+          { '@type': 'Offer', name: '工作室版（3 台）', price: '399', priceCurrency: 'CNY', availability: 'https://schema.org/PreOrder' }
+        ]
+      }
+    }
+  }
 ]
 
 // 仅在配置了 VITE_ADMIN_PATH 时才注册管理后台路由（此环境变量不会提交到公开仓库）

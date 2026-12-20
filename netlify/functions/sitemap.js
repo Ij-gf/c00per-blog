@@ -23,6 +23,7 @@ export default async () => {
     { loc: '/', freq: 'daily', pri: 1.0 },
     { loc: '/archive', freq: 'daily', pri: 0.9 },
     { loc: '/about', freq: 'monthly', pri: 0.7 },
+    { loc: '/gaojiang', freq: 'weekly', pri: 0.8 },
     { loc: '/friends', freq: 'monthly', pri: 0.5 },
     { loc: '/rss', freq: 'monthly', pri: 0.3 }
   ]

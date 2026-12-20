@@ -90,5 +90,7 @@ export function applyRouteMeta(meta = {}) {
     ld.image = meta.image || `${BASE}/logo.svg`
     ld.mainEntityOfPage = url
   }
+  // 页面可追加结构化数据字段（如产品页的 brand / offers）
+  if (meta.ld && typeof meta.ld === 'object') Object.assign(ld, meta.ld)
   setJsonLd('page-jsonld', ld)
 }

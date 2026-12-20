@@ -45,6 +45,10 @@
         <span>关于</span>
         <span class="nav-sub">技能与介绍</span>
       </router-link>
+      <router-link to="/gaojiang" class="nav-item" active-class="active">
+        <span>稿匠</span>
+        <span class="nav-sub">AI 写作工作台</span>
+      </router-link>
     </nav>
 
     <!-- 统计 -->
