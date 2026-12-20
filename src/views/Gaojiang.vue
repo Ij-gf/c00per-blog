@@ -6,10 +6,12 @@
         <div class="hero-meta">
           <span class="pill">{{ PRODUCT.edition }}</span>
           <span class="pill ghost">人机协作写作</span>
-          <span class="status"><i></i>开发中 · 购买与下载即将开放</span>
+          <span class="status" :class="{ ready: purchaseReady }">
+            <i></i>{{ purchaseReady ? '购买通道已开放 · 本地授权' : '购买通道准备中' }}
+          </span>
         </div>
 
-        <h1 class="hero-title">稿匠</h1>
+        <h1 class="hero-title">{{ PRODUCT.name }}</h1>
         <p class="hero-sub">AI 小说创作工作台</p>
         <p class="hero-lead">
           给网文作者的一间工作台：先把设定写成一本圣经，再一章一章地写、审、改。
@@ -25,15 +27,16 @@
         </ul>
 
         <div class="hero-actions">
-          <a class="btn primary" href="#pricing">查看定价</a>
+          <a class="btn primary" href="#pricing">选套餐购买</a>
+          <a class="btn" href="#license">已有授权？</a>
           <a
-            v-if="isLinkReady(DOWNLOAD_LINKS.windows)"
+            v-if="isAssetReady(DOWNLOAD_LINKS.windows)"
             class="btn"
             :href="DOWNLOAD_LINKS.windows"
             target="_blank"
             rel="noopener noreferrer"
           >下载 Windows 版</a>
-          <button v-else class="btn" disabled>下载包 · 即将开放</button>
+          <button v-else class="btn" disabled>下载包 · 准备中</button>
         </div>
 
         <p class="hero-note">
@@ -97,97 +100,65 @@
       </div>
     </section>
 
-    <!-- 定价 -->
+    <!-- 定价与购买流程 -->
     <section id="pricing" class="block">
       <header class="block-head">
         <span class="kicker">定价</span>
         <h2 class="block-title">一次买断，按台授权</h2>
         <p class="block-desc">
           价格不含模型调用费用：稿匠不代收 token 费，你用自己的 DeepSeek Key 直连官方接口，用多少付多少。
+          写作收入取决于内容本身，稿匠不承诺任何收益。
         </p>
       </header>
 
-      <div class="price-grid">
-        <!-- 首发特惠 -->
-        <article class="price-card featured">
-          <div class="price-badge">首发 7 天 · 限 50 份</div>
-          <h3 class="price-name">首发特惠</h3>
-          <p class="price-num"><span class="cur">¥</span>99<span class="price-origin">¥149</span></p>
-          <p class="price-desc">前 50 份售完或 7 天结束，恢复标准价 ¥149。</p>
+      <!-- 第一步：选套餐（点击卡片选中，金额与后续步骤联动） -->
+      <div class="price-grid" role="radiogroup" aria-label="选择套餐">
+        <article
+          v-for="plan in licensePlans"
+          :key="plan.id"
+          class="price-card"
+          :class="{ featured: plan.featured, selected: selectedId === plan.id }"
+          role="radio"
+          :aria-checked="selectedId === plan.id"
+          tabindex="0"
+          @click="selectPlan(plan.id)"
+          @keydown.enter.prevent="selectPlan(plan.id)"
+          @keydown.space.prevent="selectPlan(plan.id)"
+        >
+          <div class="card-top">
+            <span v-if="plan.badge" class="price-badge">{{ plan.badge }}</span>
+            <span class="pick-mark">{{ selectedId === plan.id ? '已选' : '选择' }}</span>
+          </div>
+          <h3 class="price-name">{{ plan.name }}</h3>
+          <p class="price-num">
+            <span class="cur">¥</span>{{ plan.price }}<span v-if="plan.originalPrice" class="price-origin">¥{{ plan.originalPrice }}</span>
+          </p>
+          <p class="price-desc">{{ plan.desc }}</p>
           <ul class="price-list">
-            <li>1 台设备授权</li>
-            <li>全部功能，买断使用</li>
-            <li>首发用户小版本更新（期限待核实）</li>
+            <li v-for="feature in plan.features" :key="feature">{{ feature }}</li>
           </ul>
-          <a
-            v-if="isLinkReady(PURCHASE_LINKS.launch)"
-            class="buy primary"
-            :href="PURCHASE_LINKS.launch"
-            target="_blank"
-            rel="noopener noreferrer"
-          >立即购买 ¥99</a>
-          <button v-else class="buy primary" disabled>即将开放</button>
-        </article>
-
-        <!-- 个人买断 -->
-        <article class="price-card">
-          <h3 class="price-name">个人买断</h3>
-          <p class="price-num"><span class="cur">¥</span>149</p>
-          <p class="price-desc">首发结束后的标准价，一台设备，长期使用。</p>
-          <ul class="price-list">
-            <li>1 台设备授权</li>
-            <li>全部功能，买断使用</li>
-            <li>大版本升级政策待核实</li>
-          </ul>
-          <a
-            v-if="isLinkReady(PURCHASE_LINKS.personal)"
-            class="buy"
-            :href="PURCHASE_LINKS.personal"
-            target="_blank"
-            rel="noopener noreferrer"
-          >立即购买 ¥149</a>
-          <button v-else class="buy" disabled>即将开放</button>
-        </article>
-
-        <!-- 工作室版 -->
-        <article class="price-card">
-          <h3 class="price-name">工作室版</h3>
-          <p class="price-num"><span class="cur">¥</span>399</p>
-          <p class="price-desc">3 台设备，适合两三个人一起写的小组。</p>
-          <ul class="price-list">
-            <li>3 台设备授权</li>
-            <li>共享设定圣经（协作细节待核实）</li>
-            <li>优先答疑（待核实）</li>
-          </ul>
-          <a
-            v-if="isLinkReady(PURCHASE_LINKS.studio)"
-            class="buy"
-            :href="PURCHASE_LINKS.studio"
-            target="_blank"
-            rel="noopener noreferrer"
-          >立即购买 ¥399</a>
-          <button v-else class="buy" disabled>即将开放</button>
+          <span class="pick-btn">{{ selectedId === plan.id ? '已选择 · 见下方付款' : '选择此套餐' }}</span>
         </article>
       </div>
 
-      <!-- 代跑包：附加服务 -->
-      <div class="addon">
+      <!-- 代跑包：附加服务，同样可选中 -->
+      <div
+        v-if="addonPlan"
+        class="addon"
+        :class="{ selected: selectedId === addonPlan.id }"
+        role="radio"
+        :aria-checked="selectedId === addonPlan.id"
+        tabindex="0"
+        @click="selectPlan(addonPlan.id)"
+        @keydown.enter.prevent="selectPlan(addonPlan.id)"
+        @keydown.space.prevent="selectPlan(addonPlan.id)"
+      >
         <div class="addon-main">
-          <h3 class="addon-title">代跑包 <span class="addon-price">¥50</span></h3>
-          <p class="addon-desc">
-            不想自己配环境：由作者远程协助安装配置，并用你的 Key 代跑指定章节。
-            单包包含的章节数与交付周期待核实。
-          </p>
+          <h3 class="addon-title">{{ addonPlan.name }} <span class="addon-price">¥{{ addonPlan.price }}</span></h3>
+          <p class="addon-desc">{{ addonPlan.desc }}</p>
         </div>
         <div class="addon-action">
-          <a
-            v-if="isLinkReady(PURCHASE_LINKS.runpack)"
-            class="buy"
-            :href="PURCHASE_LINKS.runpack"
-            target="_blank"
-            rel="noopener noreferrer"
-          >购买代跑包</a>
-          <button v-else class="buy" disabled>即将开放</button>
+          <span class="pick-btn">{{ selectedId === addonPlan.id ? '已选择 · 见下方付款' : '选择代跑包' }}</span>
         </div>
       </div>
 
@@ -198,6 +169,143 @@
           费用由 DeepSeek 按量结算，Key 只保存在本机。
         </p>
       </div>
+
+      <!-- 购买流程：选套餐 → 扫码支付 → 提交机器码 -->
+      <div id="checkout" class="checkout">
+        <div v-if="!purchaseReady" class="checkout-alert" role="status">
+          <div class="alert-main">
+            <p class="alert-title">购买通道准备中</p>
+            <p class="alert-text">
+              {{ missingParts.join('与') }}尚未配置，当前无法在线付款。可以先通过下面的方式联系作者登记，
+              通道开放后会按顺序通知；请不要向本页以外的任何二维码转账。
+            </p>
+          </div>
+          <div class="contact-box">
+            <span class="contact-label">客服联系方式</span>
+            <div v-if="contacts.length" class="contact-list">
+              <span v-for="item in contacts" :key="item.key" class="contact-item">
+                <span class="contact-value">{{ item.label }}：{{ item.value }}</span>
+                <button type="button" class="copy-btn" @click="copyText(item.value, item.key)">
+                  {{ copiedKey === item.key ? '已复制' : '复制' }}
+                </button>
+              </span>
+            </div>
+            <p v-else class="contact-empty">客服联系方式待填写，请稍后再来。</p>
+            <p v-if="CONTACT.note" class="contact-note">{{ CONTACT.note }}</p>
+          </div>
+        </div>
+
+        <div class="checkout-head">
+          <span class="kicker">购买</span>
+          <h2 class="block-title">三步拿到授权</h2>
+          <p class="block-desc">选套餐 → 扫码支付 → 提交机器码。授权与机器码绑定，一台一码。</p>
+        </div>
+
+        <div class="checkout-grid">
+          <article class="checkout-step">
+            <span class="step-index">01</span>
+            <h3 class="checkout-title">选套餐</h3>
+            <template v-if="selectedPlan">
+              <p class="choice-name">{{ selectedPlan.name }}</p>
+              <p class="choice-price"><span>¥</span>{{ selectedPlan.price }}</p>
+              <ul class="choice-list">
+                <li v-for="feature in selectedPlan.features" :key="feature">{{ feature }}</li>
+              </ul>
+            </template>
+            <p v-else class="step-text">套餐暂未配置，请稍后再来。</p>
+            <a class="inline-link" href="#pricing">重新选择</a>
+          </article>
+
+          <article class="checkout-step">
+            <span class="step-index">02</span>
+            <h3 class="checkout-title">扫码支付</h3>
+            <template v-if="qrReady && !qrFailed && selectedPlan">
+              <div class="qr-box">
+                <img :src="PAYMENT.qrImage" :alt="PAYMENT.qrAlt" @error="qrFailed = true" />
+              </div>
+              <p class="pay-amount">应付 <b>¥{{ selectedPlan.price }}</b></p>
+              <p class="pay-note">{{ PAYMENT.note }}</p>
+            </template>
+            <div v-else class="step-pending">
+              <p class="pending-title">二维码准备中</p>
+              <p class="pending-text">支付二维码尚未配置或图片未能加载，暂不能付款。请勿向非本页展示的二维码转账。</p>
+            </div>
+          </article>
+
+          <article class="checkout-step">
+            <span class="step-index">03</span>
+            <h3 class="checkout-title">提交机器码领授权</h3>
+            <p class="step-text">
+              付款后打开稿匠，在「授权 / 激活」页复制本机机器码，再到表单里提交机器码与付款凭证。
+              核验通过后，授权串通过你留下的联系方式发放。
+            </p>
+            <a
+              v-if="formReady"
+              class="buy primary"
+              :href="FORM_LINKS.license"
+              target="_blank"
+              rel="noopener noreferrer"
+            >提交机器码</a>
+            <button v-else class="buy" disabled>提交机器码 · 通道准备中</button>
+            <p class="step-hint">
+              <a v-if="selectedPlan" class="inline-link" href="#license">机器码在哪看？</a>
+              <span v-else>表单未配置时按钮不可用。</span>
+            </p>
+          </article>
+        </div>
+
+        <p class="checkout-note">
+          授权与机器码绑定，换机、重装系统或更换硬件后可能需要重新授权，具体迁移政策待核实。
+        </p>
+      </div>
+    </section>
+
+    <!-- 已有授权：机器码与授权串激活说明 -->
+    <section id="license" class="block">
+      <header class="block-head">
+        <span class="kicker">已有授权</span>
+        <h2 class="block-title">已有授权？两步激活</h2>
+        <p class="block-desc">
+          授权串与机器码一一对应。先找到本机机器码，再把收到的授权串粘贴回软件里保存。
+        </p>
+      </header>
+
+      <div class="license-grid">
+        <article class="license-card">
+          <span class="license-step">01</span>
+          <h3 class="license-title">找到本机机器码</h3>
+          <ol class="license-list">
+            <li>打开稿匠，进入「授权 / 激活」页（入口名称以软件实际界面为准，待核实）。</li>
+            <li>页面会显示本机机器码，点复制后保存好；换机或重装后机器码可能变化。</li>
+            <li>提交机器码时只填本机当前值，不要填别人的或旧机器的。</li>
+          </ol>
+        </article>
+
+        <article class="license-card">
+          <span class="license-step">02</span>
+          <h3 class="license-title">粘贴授权串激活</h3>
+          <ol class="license-list">
+            <li>把收到的授权串整段复制，注意不要漏字符、不要手动换行。</li>
+            <li>回到软件的同一页面粘贴授权串，保存后重启软件生效（按钮文案以软件为准，待核实）。</li>
+            <li>若提示无效，先核对机器码是否与下单时一致，再带截图联系客服。</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="license-help">
+        <p class="license-help-text">
+          还没收到授权串？先确认表单已提交成功，并留意下单时留下的邮箱或微信；需要人工核对时，可通过下面的方式联系。
+        </p>
+        <div v-if="contacts.length" class="contact-list">
+          <span v-for="item in contacts" :key="item.key" class="contact-item">
+            <span class="contact-value">{{ item.label }}：{{ item.value }}</span>
+            <button type="button" class="copy-btn" @click="copyText(item.value, item.key)">
+              {{ copiedKey === item.key ? '已复制' : '复制' }}
+            </button>
+          </span>
+        </div>
+        <p v-else class="contact-empty">客服联系方式待填写，请稍后再来。</p>
+      </div>
     </section>
 
     <!-- 系统要求与一键启动 -->
@@ -206,7 +314,8 @@
         <span class="kicker">安装</span>
         <h2 class="block-title">系统要求与一键启动</h2>
         <p class="block-desc">
-          下载通道尚未开放，下面先给出配置与启动流程的占位说明，正式发布时以随包文档为准。
+          下载通道与购买通道独立配置：已配置时可直接下载，未配置时按钮显示「准备中」并禁用。
+          正式发布后以随包文档为准。
         </p>
       </header>
 
@@ -244,14 +353,21 @@
               <span class="step-no">1</span>
               <div>
                 <p class="step-name">下载并解压安装包</p>
-                <p class="step-hint">下载地址即将开放<span class="verify">文件名待核实</span></p>
+                <p v-if="isAssetReady(DOWNLOAD_LINKS.windows)" class="step-hint">
+                  <a class="inline-link" :href="DOWNLOAD_LINKS.windows" target="_blank" rel="noopener noreferrer">下载 Windows 安装包</a>
+                  <span class="verify">文件名待核实</span>
+                </p>
+                <p v-else class="step-hint">下载地址准备中<span class="verify">文件名待核实</span></p>
               </div>
             </li>
             <li>
               <span class="step-no">2</span>
               <div>
                 <p class="step-name">双击启动脚本</p>
-                <p class="step-hint">启动脚本尚未提供，具体入口待核实</p>
+                <p v-if="isAssetReady(DOWNLOAD_LINKS.quickstart)" class="step-hint">
+                  <a class="inline-link" :href="DOWNLOAD_LINKS.quickstart" target="_blank" rel="noopener noreferrer">查看启动说明</a>
+                </p>
+                <p v-else class="step-hint">启动说明准备中，具体入口待核实</p>
               </div>
             </li>
             <li>
@@ -330,19 +446,114 @@
     <section class="final">
       <h2 class="final-title">先把第一章写顺</h2>
       <p class="final-desc">
-        购买与下载通道开放后，这里就是入口。现在可以先看看它能做什么，或来信说说你的写作流程。
+        <template v-if="purchaseReady">
+          选好套餐、扫码付款、提交机器码，就能拿到本机授权。也可以先看看它能做什么。
+        </template>
+        <template v-else>
+          购买通道准备中，可以先看看它能做什么，或通过客服登记首发提醒。
+        </template>
       </p>
       <div class="final-actions">
-        <a class="btn primary" href="#pricing">查看定价</a>
-        <a class="btn" :href="`mailto:${PRODUCT.contactEmail}`">邮件咨询</a>
+        <a class="btn primary" :href="purchaseReady ? '#checkout' : '#pricing'">
+          {{ purchaseReady ? '开始购买' : '查看定价' }}
+        </a>
+        <a class="btn" href="#license">已有授权？</a>
+        <a v-if="CONTACT.email" class="btn" :href="`mailto:${CONTACT.email}`">邮件咨询</a>
       </div>
-      <p class="final-note">产品状态：开发中 · 版本号与开放时间待核实</p>
+      <p class="final-note">产品状态：{{ purchaseReady ? '购买通道已开放' : '开发中 · 购买通道准备中' }}</p>
     </section>
   </div>
 </template>
 
 <script setup>
-import { PRODUCT, PURCHASE_LINKS, DOWNLOAD_LINKS, isLinkReady } from '../lib/product'
+import { computed, onUnmounted, ref } from 'vue'
+import {
+  CONTACT,
+  DOWNLOAD_LINKS,
+  FORM_LINKS,
+  PAYMENT,
+  PRODUCT,
+  isAssetReady,
+  isImageReady,
+  isLinkReady,
+  isPurchaseReady,
+  visiblePlans
+} from '../lib/product'
+
+// 套餐全部来自 src/lib/product.js：页面卡片、下单金额、JSON-LD 三处同源。
+const plans = visiblePlans()
+const licensePlans = plans.filter((plan) => plan.kind === 'license')
+const addonPlan = plans.find((plan) => plan.kind === 'addon') || null
+
+const defaultPlan = plans.find((plan) => plan.default) || plans[0] || null
+const selectedId = ref(defaultPlan ? defaultPlan.id : '')
+const selectedPlan = computed(() => plans.find((plan) => plan.id === selectedId.value) || defaultPlan)
+
+// 支付二维码 / 表单任一未配置，购买通道就不算开放：页面显示兜底联系方式，按钮禁用。
+const purchaseReady = isPurchaseReady()
+const qrReady = isImageReady(PAYMENT.qrImage)
+const formReady = isLinkReady(FORM_LINKS.license)
+const qrFailed = ref(false)
+
+// 未配置项的名称，用于把兜底提示写准确（可能只缺二维码或只缺表单）。
+const missingParts = computed(() => {
+  const parts = []
+  if (!qrReady) parts.push('支付二维码')
+  if (!formReady) parts.push('领授权表单')
+  return parts
+})
+
+const contacts = computed(() => {
+  const items = []
+  if (CONTACT.email) items.push({ key: 'email', label: '邮箱', value: CONTACT.email })
+  if (CONTACT.wechat) items.push({ key: 'wechat', label: '微信', value: CONTACT.wechat })
+  return items
+})
+
+const copiedKey = ref('')
+let copyTimer = null
+
+// 复制联系方式：优先剪贴板 API，失败时退回 textarea + execCommand。
+const copyText = async (text, key) => {
+  let copied = false
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text)
+      copied = true
+    }
+  } catch {
+    copied = false
+  }
+  if (!copied) {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    copied = document.execCommand('copy')
+    document.body.removeChild(area)
+  }
+  if (!copied) return
+  copiedKey.value = key
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    copiedKey.value = ''
+  }, 2000)
+}
+
+const selectPlan = (id) => {
+  selectedId.value = id
+  // 移动端套餐卡与付款步骤相隔较远，选中后滚到付款区；桌面端保持原位。
+  if (window.matchMedia('(max-width: 860px)').matches) {
+    document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+onUnmounted(() => {
+  if (copyTimer) clearTimeout(copyTimer)
+})
 
 const features = [
   {
@@ -380,7 +591,7 @@ const features = [
   }
 ]
 
-const faqs = [
+const faqs = computed(() => [
   {
     q: '会自动生成整本小说吗？',
     a: '不会。稿匠只做单章级的改写、审查与续跑，故事走向、人物决定和最终定稿都由你完成，产品不提供「一键生成整本」。'
@@ -411,9 +622,15 @@ const faqs = [
   },
   {
     q: '现在能买吗？',
-    a: '购买与下载通道尚未开放，开放后本页按钮会直接变成可点击的购买入口。也可以先来信 3794825725@qq.com 登记首发提醒。'
+    a: purchaseReady
+      ? '可以。选好套餐后扫本页展示的二维码付款，再提交机器码表单，核验通过后发放授权串。付款前请确认二维码来自本页，不要扫描他人转发的收款码。'
+      : `还不能。页面显示「购买通道准备中」表示支付二维码或领授权表单尚未配置，付款与提交按钮不可用${CONTACT.email ? `；可以先来信 ${CONTACT.email} 登记` : ''}，通道开放后按顺序通知。`
+  },
+  {
+    q: '已有授权串怎么激活？',
+    a: '打开稿匠的「授权 / 激活」页，复制本机机器码；收到授权串后回到同一页面粘贴并保存，重启软件生效。入口位置与按钮文案以软件实际界面为准（待核实）。'
   }
-]
+])
 </script>
 
 <style scoped>
@@ -465,6 +682,10 @@ const faqs = [
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.status.ready i {
   background: var(--green);
 }
 
@@ -755,6 +976,42 @@ const faqs = [
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.price-card:hover {
+  border-color: var(--line-strong);
+}
+
+.price-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 14px rgba(176, 111, 63, 0.12);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.4rem;
+  margin-bottom: 0.55rem;
+}
+
+.pick-mark {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  color: var(--ink-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  transition: all 0.2s ease;
+}
+
+.price-card.selected .pick-mark {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .price-card.featured {
@@ -771,7 +1028,6 @@ const faqs = [
   background: var(--accent);
   border-radius: 999px;
   padding: 0.16rem 0.55rem;
-  margin-bottom: 0.6rem;
 }
 
 .price-name {
@@ -842,6 +1098,31 @@ const faqs = [
   background: var(--accent);
 }
 
+.pick-btn {
+  display: block;
+  margin-top: 1rem;
+  padding: 0.5rem 0.8rem;
+  text-align: center;
+  font-size: 0.78rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  transition: all 0.2s ease;
+}
+
+.price-card:hover .pick-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.price-card.selected .pick-btn,
+.price-card.selected:hover .pick-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .buy {
   display: block;
   width: 100%;
@@ -884,6 +1165,17 @@ const faqs = [
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.addon:hover {
+  border-color: var(--line-strong);
+}
+
+.addon.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .addon-main {
@@ -915,8 +1207,14 @@ const faqs = [
   flex-shrink: 0;
 }
 
-.addon-action .buy {
+.addon-action .pick-btn {
   margin-top: 0;
+}
+
+.addon.selected .pick-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 /* 自带 Key 提示 */
@@ -946,6 +1244,359 @@ const faqs = [
   font-size: 0.76rem;
   color: var(--ink-2);
   line-height: 1.75;
+}
+
+/* ---------- 购买流程 ---------- */
+.inline-link {
+  display: inline-block;
+  font-size: 0.74rem;
+  color: var(--accent);
+  border-bottom: 1px dashed rgba(176, 111, 63, 0.4);
+  line-height: 1.6;
+}
+
+.inline-link:hover {
+  color: var(--accent-hover);
+}
+
+.checkout {
+  margin-top: 1.6rem;
+  padding: 1.4rem 1.3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  scroll-margin-top: 2rem;
+}
+
+.checkout-alert {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+}
+
+.alert-main {
+  flex: 1;
+  min-width: 240px;
+}
+
+.alert-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.alert-text {
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+  line-height: 1.75;
+}
+
+.contact-box {
+  flex: 0 1 300px;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.contact-label {
+  font-size: 0.68rem;
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.contact-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contact-value {
+  font-size: 0.76rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.copy-btn {
+  font-size: 0.68rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  transition: all 0.2s ease;
+}
+
+.copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.contact-note {
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+
+.contact-empty {
+  font-size: 0.74rem;
+  color: var(--ink-3);
+}
+
+.checkout-head {
+  margin-bottom: 1.2rem;
+}
+
+.checkout-head .block-desc {
+  max-width: 560px;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.checkout-step {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+}
+
+.step-index {
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.checkout-title {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.choice-name {
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.choice-price {
+  margin-top: 0.2rem;
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.choice-price span {
+  font-size: 0.95rem;
+  margin-right: 0.1rem;
+}
+
+.choice-list {
+  list-style: none;
+  margin-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.choice-list li {
+  position: relative;
+  padding-left: 0.85rem;
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.choice-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.checkout-step .inline-link {
+  margin-top: auto;
+  padding-top: 0.8rem;
+}
+
+.qr-box {
+  width: 100%;
+  max-width: 190px;
+  margin: 0.8rem auto 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.qr-box img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+.pay-amount {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+
+.pay-amount b {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--accent);
+  margin-left: 0.15rem;
+}
+
+.pay-note {
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+.step-pending {
+  margin-top: 0.8rem;
+  padding: 0.8rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+
+.pending-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pending-text {
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+.step-text {
+  margin-top: 0.6rem;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+  line-height: 1.8;
+}
+
+.checkout-step .buy {
+  margin-top: 0.9rem;
+}
+
+.checkout-step .step-hint {
+  margin-top: 0.6rem;
+}
+
+.checkout-step .step-hint .inline-link {
+  margin-top: 0;
+}
+
+.checkout-note {
+  margin-top: 0.9rem;
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+/* ---------- 已有授权 ---------- */
+.license-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.license-card {
+  padding: 1.15rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.license-step {
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.license-title {
+  margin-top: 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.license-list {
+  margin-top: 0.7rem;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.license-list li {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+  line-height: 1.8;
+}
+
+.license-list li::marker {
+  color: var(--accent);
+}
+
+.license-help {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.license-help-text {
+  font-size: 0.76rem;
+  color: var(--ink-2);
+  line-height: 1.8;
 }
 
 /* ---------- 安装 ---------- */
@@ -1242,12 +1893,31 @@ const faqs = [
   .feature-grid,
   .price-grid,
   .start-grid,
-  .compliance-grid {
+  .compliance-grid,
+  .checkout-grid,
+  .license-grid {
     grid-template-columns: 1fr;
   }
 
   .price-desc {
     min-height: 0;
+  }
+
+  .checkout {
+    padding: 1.1rem 1rem;
+  }
+
+  .checkout-alert {
+    flex-direction: column;
+  }
+
+  .contact-box {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .qr-box {
+    max-width: 170px;
   }
 
   .addon-action {
@@ -1257,6 +1927,12 @@ const faqs = [
   .block {
     margin-top: 2.75rem;
     padding-top: 2rem;
+    /* 移动端顶部有固定菜单按钮，锚点跳转时留出避让空间 */
+    scroll-margin-top: 4.5rem;
+  }
+
+  .checkout {
+    scroll-margin-top: 4.5rem;
   }
 
   .block-title {

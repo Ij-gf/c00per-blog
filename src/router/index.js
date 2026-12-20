@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import trackVisit from '../lib/track'
 import { applyRouteMeta } from '../lib/meta'
+import { isPurchaseReady, PRODUCT, visiblePlans } from '../lib/product'
 
 // 路由级懒加载：把每个页面拆成独立 chunk，首屏只加载必要代码，加载更快
 const Home = () => import('../views/Home.vue')
@@ -31,20 +32,23 @@ const routes = [
     name: 'Gaojiang',
     component: Gaojiang,
     meta: {
-      title: '稿匠 · AI 小说创作工作台',
+      title: PRODUCT.fullName,
       description: '稿匠是面向网文作者的本地 AI 小说创作工作台：设定圣经、章节审查、单章改写、断点续跑与合规 AI 标识导出。¥149 买断，首发 7 天 ¥99 限 50 份，自带 DeepSeek Key。',
       ogType: 'product',
       ldType: 'Product',
       ld: {
-        name: '稿匠 · AI 小说创作工作台',
-        brand: { '@type': 'Brand', name: '稿匠' },
+        name: PRODUCT.fullName,
+        brand: { '@type': 'Brand', name: PRODUCT.name },
         category: '写作软件',
-        // 购买与下载通道尚未开放，先按预售状态标注，避免给出失效链接
-        offers: [
-          { '@type': 'Offer', name: '首发特惠（7 天 · 限 50 份）', price: '99', priceCurrency: 'CNY', availability: 'https://schema.org/PreOrder' },
-          { '@type': 'Offer', name: '个人买断', price: '149', priceCurrency: 'CNY', availability: 'https://schema.org/PreOrder' },
-          { '@type': 'Offer', name: '工作室版（3 台）', price: '399', priceCurrency: 'CNY', availability: 'https://schema.org/PreOrder' }
-        ]
+        // 价格与页面同源（src/lib/product.js）：改价只改配置，页面与结构化数据不会漂移。
+        // 购买通道未配置完成时标为 PreOrder，避免给搜索引擎一个买不到的购买入口。
+        offers: visiblePlans().map((plan) => ({
+          '@type': 'Offer',
+          name: plan.badge ? `${plan.name}（${plan.badge}）` : plan.name,
+          price: String(plan.price),
+          priceCurrency: 'CNY',
+          availability: isPurchaseReady() ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder'
+        }))
       }
     }
   }
